@@ -1,101 +1,136 @@
-import Image from "next/image";
+"use client";
+
+import { useRef, useEffect, useState, useCallback } from "react";
+import { useAnalogy } from "@/hooks/useAnalogy";
+import { Hero } from "@/components/Hero";
+import { AnalogyGrid } from "@/components/AnalogyGrid";
+import { LoadingState, ErrorState } from "@/components/LoadingState";
 
 export default function Home() {
-  return (
-    <div className="grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20 font-[family-name:var(--font-geist-sans)]">
-      <main className="flex flex-col gap-8 row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="https://nextjs.org/icons/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="list-inside list-decimal text-sm text-center sm:text-left font-[family-name:var(--font-geist-mono)]">
-          <li className="mb-2">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] px-1 py-0.5 rounded font-semibold">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li>Save and see your changes instantly.</li>
-        </ol>
+  const {
+    concept,
+    setConcept,
+    context,
+    setContext,
+    response,
+    isLoading,
+    error,
+    generate,
+    regenerate,
+  } = useAnalogy();
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="https://nextjs.org/icons/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:min-w-44"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
+  const resultsRef = useRef<HTMLDivElement>(null);
+  const [scrollProgress, setScrollProgress] = useState(0);
+  const hasResults = !!(response || isLoading || error);
+
+  const handleScroll = useCallback(() => {
+    const scrollTop = window.scrollY;
+    const docHeight = document.documentElement.scrollHeight - window.innerHeight;
+    if (docHeight > 0) {
+      setScrollProgress(Math.min(scrollTop / docHeight, 1));
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hasResults) {
+      setScrollProgress(0);
+      return;
+    }
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    handleScroll();
+    return () => window.removeEventListener("scroll", handleScroll);
+  }, [hasResults, handleScroll]);
+
+  useEffect(() => {
+    if ((response || isLoading) && resultsRef.current) {
+      resultsRef.current.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  }, [response, isLoading]);
+
+  return (
+    <>
+      {/* Scroll progress indicator */}
+      {hasResults && (
+        <div
+          className="scroll-progress"
+          style={{ width: `${scrollProgress * 100}%` }}
+          role="progressbar"
+          aria-valuenow={Math.round(scrollProgress * 100)}
+          aria-valuemin={0}
+          aria-valuemax={100}
+          aria-label="Page scroll progress"
+        />
+      )}
+
+      <main>
+        <Hero
+          concept={concept}
+          setConcept={setConcept}
+          context={context}
+          setContext={setContext}
+          isLoading={isLoading}
+          onGenerate={generate}
+        />
+
+        {/* Results section */}
+        <div ref={resultsRef}>
+          {isLoading && (
+            <section className="bg-brand-dark py-16 sm:py-20">
+              <LoadingState concept={concept} />
+            </section>
+          )}
+
+          {error && !isLoading && (
+            <section className="bg-brand-dark py-16 sm:py-20">
+              <ErrorState onRetry={generate} />
+            </section>
+          )}
+
+          {response && !isLoading && (
+            <section className="bg-brand-dark px-4 py-12 sm:px-6 sm:py-16 lg:px-8">
+              <AnalogyGrid
+                response={response}
+                onRegenerate={regenerate}
+                isRegenerating={false}
+              />
+            </section>
+          )}
         </div>
       </main>
-      <footer className="row-start-3 flex gap-6 flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="https://nextjs.org/icons/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+
+      {/* Footer */}
+      <footer className="bg-brand-dark px-4 pb-8 pt-12 sm:px-6">
+        <div className="mx-auto max-w-5xl border-t border-white/5 pt-8">
+          <div className="flex flex-col items-center gap-4 sm:flex-row sm:justify-between">
+            <div className="text-center sm:text-left">
+              <span className="font-syne text-sm font-bold text-brand-offwhite/40">
+                Now<span className="text-brand-yellow/50">I</span>GetIt
+              </span>
+              <p className="mt-1 font-dm-sans text-xs text-brand-offwhite/20">
+                Built by Matheus Gentil
+              </p>
+            </div>
+            <div className="flex gap-6">
+              <a
+                href="https://github.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-dm-sans text-xs text-brand-offwhite/25 transition-colors duration-200 hover:text-brand-offwhite/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/40 focus-visible:rounded"
+              >
+                GitHub
+              </a>
+              <a
+                href="https://producthunt.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-dm-sans text-xs text-brand-offwhite/25 transition-colors duration-200 hover:text-brand-offwhite/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-yellow/40 focus-visible:rounded"
+              >
+                Product Hunt
+              </a>
+            </div>
+          </div>
+        </div>
       </footer>
-    </div>
+    </>
   );
 }

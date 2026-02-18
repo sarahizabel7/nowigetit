@@ -1,36 +1,94 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# NowIGetIt
+
+**Finally, it clicked.**
+
+NowIGetIt turns confusing programming concepts into vivid, memorable analogies. Type in "closures" and get back three completely different ways to think about it — from cooking to architecture to music — plus a code snippet that ties it all together.
+
+## Tech Stack
+
+- **Next.js 14** (App Router, TypeScript)
+- **Tailwind CSS v3** with custom brand tokens
+- **Framer Motion** for animations
+- **Anthropic SDK** for analogy generation
+- **react-syntax-highlighter** (PrismLight) for code display
+- **react-hot-toast** for notifications
 
 ## Getting Started
 
-First, run the development server:
+### Prerequisites
+
+- Node.js 22+
+- pnpm
+
+### Setup
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
+# Clone and install
+git clone <your-repo-url>
+cd nowigettit
+pnpm install
+
+# Configure environment
+cp .env.local.example .env.local
+# Edit .env.local and add your API key
+
+# Run development server
 pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000) to start explaining.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Environment Variables
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Variable | Required | Description |
+|---|---|---|
+| `ANTHROPIC_API_KEY` | Yes | Your API key from [console.anthropic.com](https://console.anthropic.com) |
+| `NEXT_PUBLIC_BASE_URL` | No | Production URL for OG images and share links (defaults to `http://localhost:3000`) |
 
-## Learn More
+## Deploy to Vercel
 
-To learn more about Next.js, take a look at the following resources:
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fyour-username%2Fnowigettit&env=ANTHROPIC_API_KEY,NEXT_PUBLIC_BASE_URL&envDescription=API%20key%20and%20production%20URL&project-name=nowigettit)
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+After clicking the deploy button:
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+1. Set `ANTHROPIC_API_KEY` to your API key
+2. Set `NEXT_PUBLIC_BASE_URL` to your Vercel deployment URL (e.g. `https://nowigettit.vercel.app`)
 
-## Deploy on Vercel
+## Project Structure
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+```
+src/
+  app/
+    page.tsx              # Homepage (client component)
+    layout.tsx            # Root layout with fonts
+    robots.ts             # SEO robots.txt
+    sitemap.ts            # SEO sitemap
+    api/
+      explain/route.ts    # POST — generate analogies
+      share/route.ts      # POST — create shareable link
+    share/[slug]/
+      page.tsx            # Shared analogy page (server component)
+  components/
+    Hero.tsx              # Landing section with animated blobs
+    ConceptForm.tsx       # Input form with suggestion chips
+    AnalogyGrid.tsx       # Results grid with regenerate/share
+    AnalogyCard.tsx       # Individual analogy card
+    CodeSnippet.tsx       # Syntax-highlighted code block
+    ShareButton.tsx       # Copy share link button
+    LoadingState.tsx      # Skeleton loading + error state
+  hooks/
+    useAnalogy.ts         # Core generation hook with caching
+  lib/
+    claude.ts             # LLM integration wrapper
+    share.ts              # Share persistence (file-based)
+    types.ts              # TypeScript interfaces
+    utils.ts              # Tailwind merge helper
+```
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## License
+
+MIT
+
+---
+
+Built by Matheus Gentil
